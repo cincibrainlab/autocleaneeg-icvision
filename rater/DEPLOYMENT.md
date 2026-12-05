@@ -1,12 +1,16 @@
 # ICVision Rater Deployment Guide
 
-Deployment using Kamal 2.8+ with PostgreSQL accessory.
+Deployment using Kamal 2.12 with PostgreSQL accessory. Production runs on **hel1** (moved from hel2 on 2026-12-05).
+
+> **hel1's kamal-proxy is shared** with about 30 other hostnames and is owned by another repo.
+> Never run `kamal proxy reboot`, `kamal proxy boot_config`, or `kamal proxy remove` from here,
+> and do not add a `proxy.run` block to `config/deploy.yml`.
 
 ## Prerequisites
 
-- Kamal 2.8+ installed (`gem install kamal`)
+- Kamal 2.12 installed (`gem install kamal -v 2.12.0`)
 - Docker on deployment server
-- SSH access to server (root or user with Docker permissions)
+- SSH access to hel1 as `ernie` with `~/.ssh/id_rsa` (pinned in `config/deploy.yml`)
 
 ## Quick Start
 
@@ -83,9 +87,6 @@ kamal shell
 
 # Restart app
 kamal app restart
-
-# Reboot proxy (after Kamal upgrade)
-kamal proxy reboot
 ```
 
 ## Database Management
@@ -105,11 +106,11 @@ cat backup.sql | kamal accessory exec -i postgres "psql -U rater rater_productio
 
 ### Proxy Issues
 ```bash
-# Check proxy status
-kamal proxy status
+# Check proxy status (read-only)
+kamal proxy details
 
-# Reboot proxy (requires kamal-proxy v0.9.0+)
-kamal proxy reboot
+# Do not reboot the proxy: it is shared on hel1. Ask the owner of hel1's
+# kamal-proxy (clinvision config/deploy.yml) if it needs a restart.
 ```
 
 ### Container Issues
@@ -131,8 +132,8 @@ kamal app exec "curl -s localhost:80/up"
 
 ## Version Requirements
 
-- Kamal: 2.8.0+
-- kamal-proxy: 0.9.0+
+- Kamal: 2.12.0
+- kamal-proxy: 0.9.2 (shared on hel1)
 - Ruby: 3.4.7
 - Rails: 8.1.1
 - PostgreSQL: 17
