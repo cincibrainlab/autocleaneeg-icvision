@@ -77,10 +77,6 @@ builder:
   # args:
   #   RUBY_VERSION: 3.4.7
 
-# SSH configuration
-# ssh:
-#   user: app
-
 # PostgreSQL accessory
 accessories:
   postgres:
